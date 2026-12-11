@@ -1,0 +1,91 @@
+-- ============================================================================
+-- Power BI DAX Measures for Customer Segmentation | RFM Analytics
+-- Model tables: FactTransactions, DimCustomer, DimDate, DimSegment
+-- ============================================================================
+
+-- 1. Total Revenue (Net of Sales and Refunds)
+Total Revenue =
+SUM(FactTransactions[LineTotal])
+
+-- 2. Total Customers (Distinct customers in filtered context)
+Total Customers =
+DISTINCTCOUNT(DimCustomer[CustomerID])
+
+-- 3. Total Orders (Distinct valid purchase invoices, excluding refunds)
+Total Orders =
+CALCULATE(
+    DISTINCTCOUNT(FactTransactions[InvoiceNo]),
+    FactTransactions[TransactionType] = "Sale"
+)
+
+-- 4. Average Order Value (Net Revenue divided by Valid Purchase Orders)
+Average Order Value =
+DIVIDE([Total Revenue], [Total Orders], 0)
+
+-- 5. Average Recency (Mean days since last purchase across selected customers)
+Average Recency =
+AVERAGE(DimCustomer[Recency])
+
+-- 6. Revenue by Segment (Evaluates Net Revenue in current segment context)
+Revenue by Segment =
+CALCULATE(
+    [Total Revenue],
+    VALUES(DimSegment[SegmentName])
+)
+
+-- 7. Customer Count by Segment
+Customer Count by Segment =
+CALCULATE(
+    [Total Customers],
+    VALUES(DimSegment[SegmentName])
+)
+
+-- 8. Repeat Purchase Rate (% of customers with Frequency >= 2)
+Repeat Purchase Rate =
+VAR RepeatCustomers =
+    CALCULATE(
+        DISTINCTCOUNT(DimCustomer[CustomerID]),
+        DimCustomer[Frequency] >= 2
+    )
+VAR AllCustomers = [Total Customers]
+RETURN
+DIVIDE(RepeatCustomers, AllCustomers, 0)
+
+-- 9. Segment Contribution % (Share of Total Revenue across all segments)
+Segment Contribution % =
+VAR CurrentSegmentRevenue = [Total Revenue]
+VAR AllSegmentsRevenue =
+    CALCULATE(
+        [Total Revenue],
+        ALL(DimSegment)
+    )
+RETURN
+DIVIDE(CurrentSegmentRevenue, AllSegmentsRevenue, 0)
+
+-- ============================================================================
+-- Additional Supporting Analytical Measures
+-- ============================================================================
+
+-- Gross Sales (Valid purchases before refund deductions)
+Gross Sales =
+CALCULATE(
+    SUM(FactTransactions[LineTotal]),
+    FactTransactions[TransactionType] = "Sale"
+)
+
+-- Refund Impact (Absolute value of refunded transactions)
+Refund Impact =
+ABS(
+    CALCULATE(
+        SUM(FactTransactions[LineTotal]),
+        FactTransactions[TransactionType] = "Refund"
+    )
+)
+
+-- Customer Share %
+Segment Customer Share % =
+DIVIDE(
+    [Total Customers],
+    CALCULATE([Total Customers], ALL(DimSegment)),
+    0
+)

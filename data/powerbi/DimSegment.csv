@@ -1,0 +1,6 @@
+SegmentKey,SegmentName,DisplayOrder,Description,RecommendedAction
+1,Champions,1,"Bought recently, buy often, and spend the most.","Reward with VIP tiers, early product access, and referral incentives."
+2,Loyal Customers,2,Regular buyers with strong recency and frequency.,Upsell higher-margin items and offer loyalty points bonuses.
+3,Potential Loyalists,3,Recent buyers with promising spend or growth potential.,"Send onboarding sequences, cross-sell bundles, and second-order offers."
+4,At Risk,4,Previously active customers who have not purchased recently.,Trigger personalized win-back campaigns and time-limited reactivation discounts.
+5,Lost Customers,5,"Lowest recency, or zero valid purchases / non-positive net spend.",Run low-cost re-engagement surveys or suppress from high-cost ad spend.
